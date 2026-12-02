@@ -1,0 +1,17 @@
+
+# Data processing
+pyspark==3.5.10
+
+# Data exploration
+jupyterlab
+ipykernel
+
+# Data manipulation and visualization
+pandas
+numpy
+matplotlib
+seaborn
+plotly
+
+# Data quality
+pytest
