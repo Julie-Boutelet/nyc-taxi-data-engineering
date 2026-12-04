@@ -1,159 +1,337 @@
-# NYC Taxi Data Engineering Project 🚕 
+# NYC Yellow Taxi Data Engineering
 
-## Project Overview
+A data engineering project using **PySpark, Docker, Apache Airflow and the Medallion Architecture** to process NYC Yellow Taxi trip data.
 
-This project focuses on building an end-to-end data engineering pipeline using the NYC Yellow Taxi dataset.
+## Architecture
 
-The objective is to ingest, process, clean, validate, and transform taxi trip data into structured datasets ready for analytics.
+The project currently implements two stages:
 
-The project follows the **Medallion Architecture**, with three main layers:
+1. **Bronze:** Ingests the raw NYC Yellow Taxi dataset and stores it in Parquet format.
+2. **Silver:** Cleans, validates and transforms the Bronze data.
 
-- **Bronze:** Raw ingested data stored in Parquet format.
-- **Silver:** Cleaned and validated data, with data quality checks.
-- **Gold:** Aggregated datasets designed for analytical queries and reporting.
+The Gold layer is planned for a future iteration.
 
-## Technologies Used
+## Technology Stack
 
 - Python
-- Apache Spark (PySpark)
-- Docker & Docker Compose
-- JupyterLab
-- Git & GitHub
+- Apache Spark / PySpark
+- Apache Airflow
+- Docker and Docker Compose
+- PostgreSQL
 - Parquet
+- JupyterLab
 
-## Project Architecture
+## Project Structure
 
 ```text
 nyc-taxi-data-engineering/
-│
 ├── config/
+├── dags/
 ├── data/
 │   ├── raw/
 │   ├── bronze/
 │   ├── silver/
 │   └── gold/
-│
 ├── docker/
-│   └── Dockerfile
-│
+│   ├── Dockerfile
+│   └── airflow.Dockerfile
+├── logs/
 ├── notebooks/
-│   └── data_quality_analysis.ipynb
-│
+├── plugins/
 ├── src/
 │   ├── ingestion/
 │   ├── transformations/
 │   └── analytics/
-│
 ├── tests/
-├── logs/
+├── .env.example
+├── .gitignore
 ├── docker-compose.yml
 ├── requirements.txt
 └── README.md
 ```
 
-## Data Source
+## Prerequisites
 
-The project uses the NYC Yellow Taxi trip records.
-
-The dataset currently used includes:
-- January 2024 Yellow Taxi trip data.
-- Taxi Zone Lookup reference data.
-
-Source: [NYC Taxi & Limousine Commission – Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
-
-## Pipeline Implementation
-
-### 1. Bronze Layer – Data Ingestion
-
-- Ingest Yellow Taxi trip data.
-- Store data in Parquet format.
-- Preserve the original ingested data for further processing.
-
-### 2. Silver Layer – Data Quality & Transformation
-
-Data quality analysis includes:
-
-- Missing value detection.
-- Duplicate detection.
-- Timestamp validation.
-- Trip duration validation.
-- Distance and fare analysis.
-- Anomaly detection.
-- Data quality flags.
-
-### 3. Gold Layer – Analytics
-
-Planned analytical datasets include:
-
-- Trip volume by day.
-- Revenue analysis.
-- Popular pickup and drop-off locations.
-- Average trip duration and distance.
-- Payment type distribution.
-
-## Getting Started
-
-### Prerequisites
-
-- Docker Desktop
+- Docker
+- Docker Compose
 - Git
-- A local copy of the required NYC Taxi dataset files
 
-### 1. Clone the repository
+## Setup
+
+Clone the repository:
 
 ```bash
-git clone https://github.com/Julie-Boutelet/nyc-taxi-data-engineering.git
-
+git clone YOUR_GITHUB_REPOSITORY_URL
 cd nyc-taxi-data-engineering
 ```
 
-### 2. Start the Docker environment
+Create the required directories:
 
 ```bash
-docker compose up -d --build
+mkdir -p dags logs/airflow plugins config/airflow
 ```
 
-### 3. Access JupyterLab
+Create your local environment file:
 
-Open your browser:
+```bash
+cp .env.example .env
+```
+
+Update `.env` with your local project path and Docker group ID.
+
+## Start Airflow
+
+Initialize the Airflow database:
+
+```bash
+docker compose up airflow-init
+```
+
+Start the services:
+
+```bash
+docker compose up -d
+```
+
+Check the containers:
+
+```bash
+docker compose ps
+```
+
+Open the Airflow web interface:
+
+http://localhost:8080
+
+### Local Development Login
+
+- **Username:** `airflow`
+- **Password:** `airflow`
+
+These are development credentials only. Change them before exposing Airflow to a network or using this setup outside a local development environment.
+
+## Start JupyterLab
+
+```bash
+docker compose --profile dev up -d jupyter
+```
+
+Open:
+
+http://localhost:8888
+
+## Data Pipeline
+
+The planned Airflow workflow is:
 
 ```text
-http://localhost:8888
+Raw NYC Taxi Dataset
+        |
+        v
+Bronze Ingestion
+        |
+        v
+Bronze Parquet Data
+        |
+        v
+Silver Transformation
+        |
+        v
+Silver Parquet Data
 ```
 
-### 4. Stop the environment
+## Dataset
+
+This project uses the NYC Yellow Taxi trip dataset for January 2024.
+
+Official source:
+
+https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+
+The raw dataset is not committed to GitHub. Download it separately and place it in the appropriate `data/raw/` directory.
+
+## Security
+
+- Never commit `.env` or real credentials.
+- Do not commit raw or processed datasets.
+- Use development credentials only on a local machine.
+- Configure unique passwords and secure access before deployment.
+
+## Future Improvements
+
+- Implement the Gold layer.
+- Add automated data-quality tests.
+- Add pipeline monitoring and alerting.
+- Improve logging and documentation.
+
+## Author
+
+NYC Yellow Taxi Data Engineering Project# NYC Yellow Taxi Data Engineering
+
+A data engineering project using **PySpark, Docker, Apache Airflow and the Medallion Architecture** to process NYC Yellow Taxi trip data.
+
+## Architecture
+
+The project currently implements two stages:
+
+1. **Bronze:** Ingests the raw NYC Yellow Taxi dataset and stores it in Parquet format.
+2. **Silver:** Cleans, validates and transforms the Bronze data.
+
+The Gold layer is planned for a future iteration.
+
+## Technology Stack
+
+- Python
+- Apache Spark / PySpark
+- Apache Airflow
+- Docker and Docker Compose
+- PostgreSQL
+- Parquet
+- JupyterLab
+
+## Project Structure
+
+```text
+nyc-taxi-data-engineering/
+├── config/
+├── dags/
+├── data/
+│   ├── raw/
+│   ├── bronze/
+│   ├── silver/
+│   └── gold/
+├── docker/
+│   ├── Dockerfile
+│   └── airflow.Dockerfile
+├── logs/
+├── notebooks/
+├── plugins/
+├── src/
+│   ├── ingestion/
+│   ├── transformations/
+│   └── analytics/
+├── tests/
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── requirements.txt
+└── README.md
+```
+
+## Prerequisites
+
+- Docker
+- Docker Compose
+- Git
+
+## Setup
+
+Clone the repository:
 
 ```bash
-docker compose down
+git clone YOUR_GITHUB_REPOSITORY_URL
+cd nyc-taxi-data-engineering
 ```
 
-## Current Project Status
+Create the required directories:
 
-- [x] Docker environment setup
-- [x] PySpark environment setup
-- [x] Yellow Taxi data ingestion
-- [x] Bronze layer creation
-- [x] Initial data profiling
-- [x] Missing value analysis
-- [x] Timestamp anomaly investigation
-- [ ] Complete Silver layer transformations
-- [ ] Implement automated data quality checks
-- [ ] Build Gold analytical datasets
-- [ ] Add automated tests
+```bash
+mkdir -p dags logs/airflow plugins config/airflow
+```
 
-## Project Goals
+Create your local environment file:
 
-The main goals of this project are to:
+```bash
+cp .env.example .env
+```
 
-- Develop practical data engineering skills.
-- Build a reproducible data processing environment.
-- Apply data quality and validation techniques.
-- Implement a scalable data pipeline using PySpark.
-- Prepare structured data for downstream analytics.
+Update `.env` with your local project path and Docker group ID.
 
----
+## Start Airflow
 
-**Author:** Julie Boutelet
+Initialize the Airflow database:
 
-**GitHub:** [NYC Taxi Data Engineering](https://github.com/Julie-Boutelet/nyc-taxi-data-engineering)
+```bash
+docker compose up airflow-init
+```
 
+Start the services:
+
+```bash
+docker compose up -d
+```
+
+Check the containers:
+
+```bash
+docker compose ps
+```
+
+Open the Airflow web interface:
+
+http://localhost:8080
+
+### Local Development Login
+
+- **Username:** `airflow`
+- **Password:** `airflow`
+
+These are development credentials only. Change them before exposing Airflow to a network or using this setup outside a local development environment.
+
+## Start JupyterLab
+
+```bash
+docker compose --profile dev up -d jupyter
+```
+
+Open:
+
+http://localhost:8888
+
+## Data Pipeline
+
+The planned Airflow workflow is:
+
+```text
+Raw NYC Taxi Dataset
+        |
+        v
+Bronze Ingestion
+        |
+        v
+Bronze Parquet Data
+        |
+        v
+Silver Transformation
+        |
+        v
+Silver Parquet Data
+```
+
+## Dataset
+
+This project uses the NYC Yellow Taxi trip dataset for January 2024.
+
+Official source:
+
+https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+
+The raw dataset is not committed to GitHub. Download it separately and place it in the appropriate `data/raw/` directory.
+
+## Security
+
+- Never commit `.env` or real credentials.
+- Do not commit raw or processed datasets.
+- Use development credentials only on a local machine.
+- Configure unique passwords and secure access before deployment.
+
+## Future Improvements
+
+- Implement the Gold layer.
+- Add automated data-quality tests.
+- Add pipeline monitoring and alerting.
+- Improve logging and documentation.
+
+## Author
+
+NYC Yellow Taxi Data Engineering Project
