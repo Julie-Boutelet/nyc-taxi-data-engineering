@@ -1,12 +1,14 @@
-NYC Yellow Taxi Data Engineering
+
+
+\# NYC Yellow Taxi Data Engineering
 
 
 
-A data engineering project using PySpark, Docker, Apache Airflow and the Medallion Architecture to process NYC Yellow Taxi trip data.
+A data engineering project using \*\*PySpark, Docker, Apache Airflow and the Medallion Architecture\*\* to process NYC Yellow Taxi trip data.
 
 
 
-Architecture
+\## Architecture
 
 
 
@@ -14,31 +16,39 @@ The project currently implements two layers:
 
 
 
-Bronze: Ingests raw NYC Yellow Taxi data and stores it in Parquet format.
+\- \*\*Bronze:\*\* Ingests raw NYC Yellow Taxi data and stores it in Parquet format.
 
-Silver: Cleans, validates and transforms Bronze data.
+\- \*\*Silver:\*\* Cleans, validates and transforms Bronze data.
 
-Gold: Planned for a future iteration.
+\- \*\*Gold:\*\* Planned for a future iteration.
 
-Technology Stack
 
-Python
 
-Apache Spark / PySpark
+\## Technology Stack
 
-Apache Airflow 3.x
 
-Docker \& Docker Compose
 
-PostgreSQL
+\- Python
 
-Parquet
+\- Apache Spark / PySpark
 
-JupyterLab
+\- Apache Airflow 3.x
 
-Project Structure
+\- Docker \& Docker Compose
 
-text
+\- PostgreSQL
+
+\- Parquet
+
+\- JupyterLab
+
+
+
+\## Project Structure
+
+
+
+```text
 
 nyc-taxi-data-engineering/
 
@@ -84,17 +94,23 @@ nyc-taxi-data-engineering/
 
 └── README.md
 
+```
 
 
-Prerequisites
 
-Docker
+\## Prerequisites
 
-Docker Compose
 
-Git
 
-Setup
+\- Docker
+
+\- Docker Compose
+
+\- Git
+
+
+
+\## Setup
 
 
 
@@ -102,13 +118,13 @@ Clone the repository:
 
 
 
-bash
+```bash
 
 git clone YOUR\_GITHUB\_REPOSITORY\_URL
 
 cd nyc-taxi-data-engineering
 
-
+```
 
 
 
@@ -116,11 +132,11 @@ Create the required directories:
 
 
 
-bash
+```bash
 
 mkdir -p dags logs/airflow plugins config/airflow
 
-
+```
 
 
 
@@ -128,19 +144,19 @@ Create your environment file:
 
 
 
-bash
+```bash
 
 cp .env.example .env
 
+```
 
 
 
-
-Update .env with your local project path, Docker group ID and authentication secrets.
-
+Update `.env` with your local project path, Docker group ID and authentication secrets.
 
 
-Authentication \& Secrets
+
+\## Authentication \& Secrets
 
 
 
@@ -148,45 +164,37 @@ Each user must generate their own authentication secrets.
 
 
 
-Airflow 3.x requires consistent JWT authentication configuration across its services.
+Generate a secure secret:
 
 
 
-Generate your own secrets:
-
-
-
-bash
+```bash
 
 openssl rand -hex 32
 
+```
 
 
 
-
-Configure the required variables in your .env file, including:
-
-
-
-AIRFLOW\_\_API\_AUTH\_\_JWT\_SECRET
-
-AIRFLOW\_\_API\_\_SECRET\_KEY
+Configure your `.env` file with your own values for:
 
 
 
-Use the same JWT secret across all relevant Airflow services. Configure the API secret key consistently as required by your Airflow setup.
+\- `AIRFLOW\_\_API\_AUTH\_\_JWT\_SECRET`
+
+\- `AIRFLOW\_\_API\_\_SECRET\_KEY`
 
 
 
-If external services require API tokens, provide your own credentials.
+Use consistent authentication settings across the relevant Airflow services. External API tokens must also be provided by each user when required.
 
 
 
-Never commit .env or expose real credentials on GitHub.
+\*\*Never commit `.env` or expose real credentials on GitHub.\*\*
 
 
 
-Start Airflow
+\## Start Airflow
 
 
 
@@ -194,11 +202,11 @@ Initialize the Airflow database:
 
 
 
-bash
+```bash
 
 docker compose up airflow-init
 
-
+```
 
 
 
@@ -206,11 +214,11 @@ Start the services:
 
 
 
-bash
+```bash
 
 docker compose up -d
 
-
+```
 
 
 
@@ -218,15 +226,15 @@ Check container status:
 
 
 
-bash
+```bash
 
 docker compose ps
 
+```
 
 
 
-
-Open the Airflow web interface:
+Airflow web interface:
 
 
 
@@ -234,29 +242,33 @@ http://localhost:8080
 
 
 
-Local Development Login
-
-Username: airflow
-
-Password: airflow
+\### Local Development Login
 
 
 
-These are development credentials only. Change them before exposing Airflow to a network.
+\- Username: `airflow`
+
+\- Password: `airflow`
 
 
 
-Start JupyterLab
+Development credentials only. Change them before exposing Airflow to a network.
 
-bash
+
+
+\## Start JupyterLab
+
+
+
+```bash
 
 docker compose --profile dev up -d jupyter
 
+```
 
 
 
-
-Open:
+JupyterLab interface:
 
 
 
@@ -264,15 +276,11 @@ http://localhost:8888
 
 
 
-Data Pipeline
+\## Data Pipeline
 
 
 
-The current workflow:
-
-
-
-text
+```text
 
 Raw NYC Yellow Taxi Dataset
 
@@ -306,13 +314,15 @@ Raw NYC Yellow Taxi Dataset
 
 &#x20;     Gold (planned)
 
-
-
-Dataset
+```
 
 
 
-This project uses the NYC Yellow Taxi trip dataset – January 2024.
+\## Dataset
+
+
+
+This project uses the \*\*NYC Yellow Taxi trip dataset for January 2024\*\*.
 
 
 
@@ -324,35 +334,45 @@ https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
 
 
 
-The raw dataset is not included in this repository. Download it separately and place it in data/raw/.
+The raw dataset is not included in this repository. Download it separately and place it in `data/raw/`.
 
 
 
-Security
+\## Security
 
-Never commit .env or real credentials.
 
-Generate your own JWT secrets and API tokens.
 
-Do not commit raw or processed datasets.
+\- Never commit `.env` or real credentials.
 
-Use development credentials only locally.
+\- Generate your own JWT secrets and API tokens.
 
-Secure authentication before deployment.
+\- Do not commit raw or processed datasets.
 
-Future Improvements
+\- Use development credentials only locally.
 
-Implement the Gold layer.
+\- Configure secure authentication before deployment.
 
-Add automated data-quality tests.
 
-Implement pipeline monitoring and alerting.
 
-Improve logging and documentation.
+\## Future Improvements
 
-Author
+
+
+\- Implement the Gold layer.
+
+\- Add automated data-quality tests.
+
+\- Implement pipeline monitoring and alerting.
+
+\- Improve logging and documentation.
+
+
+
+\## Author
 
 
 
 NYC Yellow Taxi Data Engineering Project
+
+
 
