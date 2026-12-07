@@ -192,11 +192,16 @@ services:
     command: tail -f /dev/null
 
 
+ 
   # ----------------------------------------
   # JUPYTER - DEVELOPMENT ENVIRONMENT
   # ----------------------------------------
 
   jupyter:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+
     image: nyc-taxi-spark:latest
 
     profiles:
@@ -226,6 +231,7 @@ services:
       --port=8888
       --no-browser
       --allow-root
+      --notebook-dir=/app/notebooks
 
 
 volumes:
