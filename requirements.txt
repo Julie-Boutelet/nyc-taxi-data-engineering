@@ -1,5 +1,4 @@
-
-pyspark
+pyspark==4.3.0
 pandas
 numpy
 jupyterlab
@@ -7,3 +6,6 @@ pyarrow
 matplotlib
 folium
 geopandas
+streamlit
+streamlit-folium
+plotly

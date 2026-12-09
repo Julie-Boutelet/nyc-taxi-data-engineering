@@ -233,6 +233,33 @@ services:
       --allow-root
       --notebook-dir=/app/notebooks
 
+# ----------------------------------------
+  # STREAMLIT - ANALYTICS DASHBOARD
+  # ----------------------------------------
+
+  streamlit:
+    build:
+      context: .
+      dockerfile: docker/streamlit.Dockerfile
+
+    image: nyc-taxi-streamlit:latest
+
+    container_name: nyc-taxi-streamlit
+
+    ports:
+      - "8501:8501"
+
+    volumes:
+      - ./data:/app/data:ro
+
+    environment:
+      PYTHONUNBUFFERED: "1"
+      JAVA_HOME: /usr/lib/jvm/java-17-openjdk-amd64
+      SPARK_MASTER: "spark://spark-master:7077"
+
+    working_dir: /app
+
+    restart: unless-stopped
 
 volumes:
   postgres-db-volume:
