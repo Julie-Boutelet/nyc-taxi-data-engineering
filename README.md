@@ -1,21 +1,23 @@
-NYC Yellow Taxi Data Engineering
 
-A data engineering project built with PySpark, Docker, Apache Airflow and Streamlit, using the Medallion Architecture to ingest, process, transform and visualize NYC Yellow Taxi trip data.
+# NYC Yellow Taxi Data Engineering
 
-The project demonstrates an end-to-end data engineering pipeline, from raw data ingestion to analytical dashboards.
+A data engineering project built with **Python, PySpark, Docker, Apache Airflow and Streamlit**, using the **Medallion Architecture** to ingest, process, transform and visualize NYC Yellow Taxi trip data.
 
-Architecture
+This project demonstrates an end-to-end data engineering pipeline, from raw data ingestion to data transformation and revenue analytics.
+
+## Architecture
 
 The project currently implements two data layers:
 
-Bronze: Ingests raw NYC Yellow Taxi data and stores it in Parquet format.
-Silver: Cleans, validates and transforms Bronze data.
-Gold: Planned for a future iteration.
+- **Bronze Layer:** Ingests raw NYC Yellow Taxi data and stores it in Parquet format.
+- **Silver Layer:** Cleans, validates and transforms Bronze data.
+- **Gold Layer:** Planned for a future iteration.
 
 The processed Silver data is used by the Streamlit dashboard for revenue analysis and data visualization.
 
-Data Pipeline
-text
+### Data Pipeline
+
+```text
        NYC Yellow Taxi Dataset
                   |
                   v
@@ -34,21 +36,26 @@ text
           Streamlit Dashboard
                   |
                   v
-          Revenue Analytics
+           Revenue Analytics
+```
 
-Technology Stack
-Python
-Apache Spark / PySpark
-Apache Airflow 3.x
-Docker & Docker Compose
-PostgreSQL
-Streamlit
-Parquet
-JupyterLab
-Project Structure
-text
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Apache Spark / PySpark | Distributed data processing |
+| Apache Airflow 3.x | Workflow orchestration |
+| Docker & Docker Compose | Containerization and deployment |
+| PostgreSQL | Airflow metadata database |
+| Streamlit | Data visualization and dashboard |
+| Parquet | Columnar data storage |
+| JupyterLab | Interactive development and exploration |
+
+## Project Structure
+
+```text
 nyc-taxi-data-engineering/
-│
 ├── config/
 ├── dags/
 ├── data/
@@ -56,7 +63,6 @@ nyc-taxi-data-engineering/
 │   ├── bronze/
 │   ├── silver/
 │   └── gold/
-│
 ├── docker/
 ├── logs/
 ├── notebooks/
@@ -65,310 +71,347 @@ nyc-taxi-data-engineering/
 │   ├── ingestion/
 │   ├── transformations/
 │   └── analytics/
-│
 ├── tests/
 ├── .env.example
 ├── .gitignore
 ├── docker-compose.yml
 ├── requirements.txt
 └── README.md
+```
 
-Prerequisites
+## Prerequisites
 
-Before starting, make sure you have installed:
+Before starting the project, make sure you have installed:
 
-Docker Desktop (or Docker Engine on Linux).
-Docker Compose.
-Git.
+- Docker Desktop or Docker Engine.
+- Docker Compose.
+- Git.
 
 For Windows users, Docker Desktop with WSL2 and Ubuntu is recommended.
 
-1. Clone the Repository
-bash
+## Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
-
 cd nyc-taxi-data-engineering
+```
 
-2. Create the Required Directories
+### 2. Create the Required Directories
 
-Run:
-
-bash
+```bash
 mkdir -p dags logs/airflow plugins config/airflow
 mkdir -p data/raw data/bronze data/silver data/gold
+```
 
+### 3. Configure Environment Variables
 
-These directories are used by Airflow and the data processing pipeline.
+Create your local environment configuration file:
 
-3. Configure Environment Variables
-
-Create your local environment file:
-
-bash
+```bash
 cp .env.example .env
+```
 
+Update `.env` with your local project configuration, Docker group ID and authentication secrets.
 
-Update .env with your local project configuration, Docker group ID and authentication secrets.
+### 4. Generate Authentication Secrets
 
-Authentication & Secrets
+Generate a secure secret using:
 
-Each user must generate their own authentication secrets.
-
-Generate a secure secret:
-
-bash
+```bash
 openssl rand -hex 32
+```
 
+Configure your `.env` file with your own values for:
 
-Configure your .env file with your own values for:
-
-text
+```text
 AIRFLOW__API_AUTH__JWT_SECRET
 AIRFLOW__API__SECRET_KEY
-
+```
 
 Use consistent authentication settings across the relevant Airflow services.
 
 External API tokens must also be provided by each user when required.
 
-Important: Never commit .env or expose real credentials on GitHub.
+**Important:** Never commit `.env` or expose real credentials on GitHub.
 
-4. Start Airflow
+## Starting the Project
 
-Initialize the Airflow database:
+### 5. Initialize Airflow
 
-bash
+Initialize the Airflow metadata database:
+
+```bash
 docker compose up airflow-init
+```
 
+Wait for the initialization process to finish successfully.
 
-Start the containers:
+### 6. Start Docker Services
 
-bash
+Start the project services in the background:
+
+```bash
 docker compose up -d
+```
 
+Check that the containers are running:
 
-Check container status:
-
-bash
+```bash
 docker compose ps
+```
 
+### 7. Access Airflow
 
-Access the Airflow interface:
+Once the services are running, open the Airflow web interface:
 
-http://localhost:8080
+**URL:** http://localhost:8080
 
-Local Development Login
-text
+Local development credentials:
+
+```text
 Username: airflow
 Password: airflow
-
+```
 
 These are development credentials only. Change them before exposing Airflow to a network.
 
-5. Start the Data Pipeline
+## Data Pipeline Execution
+
+### 8. Run the NYC Yellow Taxi DAG
 
 Once Airflow is running:
 
-Open the Airflow interface.
-Locate the NYC Yellow Taxi DAG.
-Enable the DAG if it is paused.
-Trigger the DAG to start the data processing pipeline.
-Monitor the task execution and logs.
+1. Open the Airflow interface.
+2. Locate the NYC Yellow Taxi DAG.
+3. Enable the DAG if it is paused.
+4. Trigger the DAG to start the pipeline.
+5. Monitor task execution and logs.
 
 The pipeline processes the raw dataset through the Bronze and Silver layers.
 
-Expected data structure:
+### Expected Data Structure
 
-text
+After successful processing, the data directory should contain:
+
+```text
 data/
 ├── raw/
 ├── bronze/
 │   └── yellow_taxi/
 └── silver/
     └── yellow_taxi/
+```
 
-6. Start the Streamlit Dashboard
+The Silver layer contains the cleaned and transformed Yellow Taxi data used by the analytics dashboard.
 
-The Streamlit dashboard provides a visual interface for exploring processed NYC Yellow Taxi data and revenue analytics.
+## Streamlit Dashboard
 
-Docker Volume Configuration
+The project includes a Streamlit dashboard for exploring NYC Yellow Taxi data and revenue analytics.
 
-The Streamlit container needs access to the project's local data directory.
+### 9. Configure the Docker Volume
 
-In docker-compose.yml, locate the Streamlit service and make sure the following volume is configured:
+In `docker-compose.yml`, locate the Streamlit service and make sure the following volume is configured:
 
-yaml
+```yaml
 volumes:
   - ./data:/app/data:ro
+```
 
+This configuration mounts the local data directory inside the Streamlit container.
 
-This mounts the local data directory inside the Streamlit container.
+- `./data`: Data directory on your computer.
+- `/app/data`: Data directory inside the container.
+- `:ro`: Read-only access to protect the existing datasets.
 
-./data: Data directory on your computer.
-/app/data: Data directory inside Docker.
-:ro: Read-only access to protect the original datasets.
-Start Streamlit
+**Important:** If Airflow also reads or processes the datasets, the relevant Airflow services must have their own data volume mapping:
 
-Start all services:
+```yaml
+- ./data:/app/data:ro
+```
 
-bash
+### 10. Start the Streamlit Dashboard
+
+Start the Docker services:
+
+```bash
 docker compose up -d
+```
 
+If you have just modified the Streamlit volume configuration, identify the Compose service name:
 
-If you have just modified the Streamlit volume configuration, recreate its container.
-
-First, identify the Compose service name:
-
-bash
+```bash
 docker compose config --services
+```
 
+Recreate the Streamlit service using its actual Compose service name:
 
-Then recreate the Streamlit service using its actual service name:
-
-bash
+```bash
 docker compose up -d --build --force-recreate STREAMLIT_SERVICE_NAME
+```
 
+Replace `STREAMLIT_SERVICE_NAME` with the actual name shown in the previous command.
 
-For example, if the service is named streamlit:
+### 11. Verify Data Access
 
-bash
-docker compose up -d --build --force-recreate streamlit
+Check that the Silver dataset is accessible inside the Streamlit container:
 
-Verify the Data Access
-
-Check that the Silver dataset is available inside the Streamlit container:
-
-bash
+```bash
 docker exec nyc-taxi-streamlit ls -lah /app/data/silver/yellow_taxi
-
-
-If the files are displayed, the Docker volume is correctly mounted.
+```
 
 The expected dataset path inside the container is:
 
-text
+```text
 /app/data/silver/yellow_taxi
+```
 
-Access the Dashboard
+If the files are displayed, the Docker volume is correctly mounted.
+
+**Note:** The Silver dataset must exist before revenue analytics can be displayed. Run the Airflow data pipeline first if the dataset has not yet been generated.
+
+### 12. Access the Streamlit Dashboard
 
 Open your browser:
 
-http://localhost:8501
+**URL:** http://localhost:8501
 
-The dashboard should now be available.
+The Streamlit dashboard provides a visual interface for exploring processed NYC Yellow Taxi data and revenue analytics.
 
-Important: The Silver dataset must exist before revenue analytics can be displayed. Run the data pipeline first if the dataset has not yet been generated.
+## JupyterLab (Optional)
 
-7. Start JupyterLab (Optional)
+### 13. Start JupyterLab
 
-To launch JupyterLab for local development and data exploration:
+JupyterLab can be launched for interactive development, data exploration and testing.
 
-bash
+Start the JupyterLab service:
+
+```bash
 docker compose --profile dev up -d jupyter
-
+```
 
 Access JupyterLab:
 
-http://localhost:8888
+**URL:** http://localhost:8888
 
-8. Useful Docker Commands
+## Useful Docker Commands
 
-Here are the main commands for managing the project.
+### Container Management
 
-Action	Command
-Start all services	docker compose up -d
-Stop all services	docker compose down
-Check containers	docker compose ps
-View all logs	docker compose logs -f
-View Streamlit logs	docker logs -f nyc-taxi-streamlit
-Restart Streamlit	docker restart nyc-taxi-streamlit
-Restart Airflow	docker compose restart
-Rebuild services	docker compose up -d --build
+| Action | Command |
+|---|---|
+| Start all services | `docker compose up -d` |
+| Stop all services | `docker compose down` |
+| Check container status | `docker compose ps` |
+| View all logs | `docker compose logs -f` |
+| Restart services | `docker compose restart` |
+| Rebuild services | `docker compose up -d --build` |
+| List Compose services | `docker compose config --services` |
 
-To check whether the Streamlit container can access the data:
+### Streamlit Commands
 
-bash
-docker exec nyc-taxi-streamlit ls -lah /app/data/silver/
+| Action | Command |
+|---|---|
+| View Streamlit logs | `docker logs -f nyc-taxi-streamlit` |
+| Restart Streamlit | `docker restart nyc-taxi-streamlit` |
+| Check Silver data | `docker exec nyc-taxi-streamlit ls -lah /app/data/silver/` |
 
-9. Troubleshooting
-PATH_NOT_FOUND Error
+## Troubleshooting
 
-If you encounter:
+### PATH_NOT_FOUND Error
 
-text
+If you encounter the following error:
+
+```text
 [PATH_NOT_FOUND] Path does not exist:
 file:/app/data/silver/yellow_taxi
+```
 
+This means the application cannot find the expected Silver dataset inside the container.
 
 Check the following:
 
-Verify that data/silver/yellow_taxi exists locally.
-Check that the Streamlit service has the correct Docker volume mapping.
-Make sure the container has been recreated after modifying docker-compose.yml.
-Verify that the dataset is accessible inside the container.
+1. Verify that `data/silver/yellow_taxi` exists locally.
+2. Check that the Streamlit service has the correct Docker volume mapping.
+3. Recreate the Streamlit container after modifying `docker-compose.yml`.
+4. Verify that the dataset is accessible inside the container.
 
-If the error occurs in an Airflow task, remember that the Airflow service executing that task also needs access to the data directory. Configure the same volume mapping for the relevant Airflow services.
+If the error occurs in an Airflow task, make sure the relevant Airflow services also have access to the data directory.
 
-Streamlit Cannot Access the Dataset
+Add this volume to the relevant Airflow service configurations:
 
-Check the container:
+```yaml
+- ./data:/app/data:ro
+```
 
-bash
+### Streamlit Cannot Access the Dataset
+
+Enter the Streamlit container:
+
+```bash
 docker exec -it nyc-taxi-streamlit bash
+```
 
+Check the data directories:
 
-Then:
-
-bash
+```bash
 ls -lah /app/data/
 ls -lah /app/data/silver/
+```
 
+If the directories are missing, verify your Docker Compose volume configuration.
 
-If the directory is missing, verify your Docker Compose volume configuration.
+### Container Not Found
 
-Container Not Found
+List the running Docker containers:
 
-List the running containers:
-
-bash
+```bash
 docker ps
+```
 
+List the Docker Compose service names:
 
-List the Compose service names:
-
-bash
+```bash
 docker compose config --services
-
+```
 
 Remember that Docker container names and Docker Compose service names are not necessarily the same.
 
-Important: Avoid using docker compose down -v when troubleshooting. This can delete persistent Docker volumes, including database data.
+**Important:** Avoid using `docker compose down -v` when troubleshooting. This can delete persistent Docker volumes, including database data.
 
-Dataset
+## Dataset
 
-This project uses the NYC Yellow Taxi trip dataset for January 2024.
+This project uses the **NYC Yellow Taxi trip dataset for January 2024**.
 
-Official source:
+The official dataset is available from the NYC Taxi & Limousine Commission:
 
-https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page
+[NYC Taxi & Limousine Commission – Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page)
 
 The raw dataset is not included in this repository. Download it separately and place it in:
 
-text
+```text
 data/raw/
+```
 
-Security
-Never commit .env or real credentials.
-Generate your own JWT secrets and API tokens.
-Do not commit raw or processed datasets.
-Use development credentials only locally.
-Configure secure authentication before deployment.
-Future Improvements
-Implement the Gold layer.
-Add automated data-quality tests.
-Implement pipeline monitoring and alerting.
-Improve logging and documentation.
-Expand revenue analytics and dashboard visualizations.
-Author
+## Security
 
-NYC Yellow Taxi Data Engineering Project
+- Never commit `.env` or real credentials.
+- Generate your own JWT secrets and API tokens.
+- Do not commit raw or processed datasets.
+- Use development credentials only locally.
+- Configure secure authentication before deployment.
+
+## Future Improvements
+
+Planned improvements include:
+
+- Implementing the Gold layer.
+- Adding automated data-quality tests.
+- Implementing pipeline monitoring and alerting.
+- Improving logging and documentation.
+- Expanding revenue analytics and dashboard visualizations.
+
+## Author
+
+**NYC Yellow Taxi Data Engineering Project**
